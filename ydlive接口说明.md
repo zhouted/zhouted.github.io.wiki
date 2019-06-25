@@ -1,4 +1,4 @@
-# 频道实体类（class Channel）属性：
+## 频道实体类（class Channel）属性：
 * 	Integer id;
 * 	String name;
 * 	String passwd;
@@ -7,8 +7,8 @@
 * 	String stream;
 * 	String url;
 * 	String m3u8Url;
-# 频道meta类（class ChannelMeta 用来传入参数params和返回结果results ）属性：
-* 	//params:
+## 频道meta类（class ChannelMeta）属性：
+* 	//用来传入参数：
 * 	Integer id;
 * 	String name;
 * 	String passwd;
@@ -16,9 +16,27 @@
 * 	Integer maxViewer;
 * 	Boolean enablePlayback;
 * 	Boolean withStatus;
-* 	//results:
+* 	//用来返回结果：
 * 	Integer resCode;
 * 	Object resData;
 * 	String resStatus;
 * 	String resMessage;
-	
+## 频道管理类（class ChannelManager）方法：
+1. 设置获取所有频道列表
+````java
+@param none
+@return List<Channel> 仅包含id&name&passwd
+public static List<Channel> getChannelList()
+````
+2. 创建直播频道
+````java
+@param String name	频道名称，为空随机生成
+@param String passwd	频道密码，为空随机生成
+@param Boolean playback	频道回放开关，为空关闭
+@param String publisher	主持人姓名
+@param Integer maxViewer最大在线人数
+@return Channel
+public static Channel createChannel() {
+public static Channel createChannel(String name, String passwd) {
+public static Channel createChannel(String name, String passwd, Boolean playback, String publisher, Integer maxViewer)
+````
