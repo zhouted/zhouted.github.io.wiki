@@ -1,26 +1,27 @@
 ## 频道实体类（class Channel）属性：
-* 	Integer id;
-* 	String name;
-* 	String passwd;
-* 	String publisher;
-* 	String status;
-* 	String stream;
-* 	String url;
-* 	String m3u8Url;
+* 	Integer id
+* 	String name
+* 	String passwd
+* 	String publisher
+* 	String status
+* 	String stream
+* 	String url
+* 	String m3u8Url
 ## 频道meta类（class ChannelMeta）属性：
 * 	//用来传入参数：
-* 	Integer id;
-* 	String name;
-* 	String passwd;
-* 	String publisher;
-* 	Integer maxViewer;
-* 	Boolean enablePlayback;
-* 	Boolean withStatus;
+* 	Integer id
+* 	String name
+* 	String passwd
+* 	String publisher
+* 	Integer maxViewer
+* 	Boolean enablePlayback
+* 	Boolean withStatus
 * 	//用来返回操作状态：
-* 	Integer resCode;
-* 	Object resData;
-* 	String resStatus;
-* 	String resMessage;
+* 	Integer resCode
+* 	Object resData
+* 	String resStatus
+* 	String resMessage
+* 	boolean isOK() 操作成功
 ## 频道管理类（class ChannelManager）方法：
 1. 设置获取所有频道列表
 ````java
@@ -64,3 +65,5 @@ public static Channel getChannel(int channelId, Boolean withStatus)
 @param int channelId
 @return ChannelMeta 操作结果(.resXXX) 
 public static ChannelMeta deleteChannel(int channelId)
+````
+*以上方法的参数均可改为使用`new ChannelMeta()`传入，这样方法执行结果会放到ChannelMeta对象的resXXX字段里。
