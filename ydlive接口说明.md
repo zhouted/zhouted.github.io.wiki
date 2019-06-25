@@ -16,7 +16,7 @@
 * 	Integer maxViewer;
 * 	Boolean enablePlayback;
 * 	Boolean withStatus;
-* 	//用来返回结果：
+* 	//用来返回操作状态：
 * 	Integer resCode;
 * 	Object resData;
 * 	String resStatus;
