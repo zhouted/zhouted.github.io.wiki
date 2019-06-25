@@ -70,4 +70,4 @@ public static Channel getChannel(int channelId, Boolean withStatus)
 @return ChannelMeta 操作结果 
 public static ChannelMeta deleteChannel(int channelId)
 ````
-*以上方法的参数均可改为使用`new ChannelMeta()`传入。这样，方法执行结果会放到ChannelMeta对象的resXXX字段里返回。
+*以上方法的参数均可改为使用`new ChannelMeta()`传入。这样，方法执行结果会放到`ChannelMeta.resXXX`字段里返回。
