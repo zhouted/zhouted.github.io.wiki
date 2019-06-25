@@ -40,3 +40,14 @@ public static Channel createChannel() {
 public static Channel createChannel(String name, String passwd) {
 public static Channel createChannel(String name, String passwd, Boolean playback, String publisher, Integer maxViewer)
 ````
+3. 更新频道信息
+````java
+@param int channelId	频道id。下列参数为空不设置
+@param String name	频道名称
+@param String passwd	频道密码
+@param Boolean playback	频道回放开关
+@param String publisher	主持人姓名
+@param Integer maxViewer最大在线人数
+@return ChannelMeta 操作结果(.resXXX) 
+public static ChannelMeta updateChannel(int channelId, String name, String passwd, Boolean playback, String publisher, Integer maxViewer)
+````
