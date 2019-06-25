@@ -51,3 +51,16 @@ public static Channel createChannel(String name, String passwd, Boolean playback
 @return ChannelMeta 操作结果(.resXXX) 
 public static ChannelMeta updateChannel(int channelId, String name, String passwd, Boolean playback, String publisher, Integer maxViewer)
 ````
+4. 获取频道信息
+````java
+@param int channelId
+@param  Boolean withStatus
+@return Channel
+public static Channel getChannel(int channelId)
+public static Channel getChannel(int channelId, Boolean withStatus)
+````
+5. 删除频道
+````java
+@param int channelId
+@return ChannelMeta 操作结果(.resXXX) 
+public static ChannelMeta deleteChannel(int channelId)
