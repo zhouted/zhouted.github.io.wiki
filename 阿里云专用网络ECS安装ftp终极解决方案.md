@@ -1,11 +1,14 @@
 # 安装
+````sh
 sudo yum install vsftpd
 sudo systemctl enable vsftpd
-
+````
 # 添加用户
+````sh
 sudo adduser ftpuser/ftppassword
-
+````
 # 编辑配置
+````sh
 sudo vim /etc/vsftpd/vsftpd.conf
 listen=YES
 listen_ipv6=NO
@@ -24,6 +27,8 @@ userlist_enable=YES
 userlist_deny=NO
 #当userlist_enable=YES时，userlist_deny=NO时：user_list是一个白名单，里面只添加ftpuser，其余默认的去掉
 #ftpusers不受任何配制项的影响，它总是有效，它是一个黑名单！https://blog.csdn.net/bluishglc/article/details/42273197
-
+````
 # 启动
+````sh
 sudo systemctl restart vsftpd
+````
