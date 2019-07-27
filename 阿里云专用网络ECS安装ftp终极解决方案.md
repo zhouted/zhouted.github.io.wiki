@@ -32,3 +32,6 @@ userlist_deny=NO
 ````sh
 sudo systemctl restart vsftpd
 ````
+
+# 开放端口
+防火墙和安全组开放端口：20-21，10000-10100
