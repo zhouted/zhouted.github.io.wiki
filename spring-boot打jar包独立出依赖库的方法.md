@@ -33,7 +33,7 @@
 </plugin>
 ````
 
-##启动时增加加载依赖包的路径
+## 启动时增加加载依赖包的路径
 ````sh
 java -Dloader.path="lib/" -jar xxx.jar
 ````
