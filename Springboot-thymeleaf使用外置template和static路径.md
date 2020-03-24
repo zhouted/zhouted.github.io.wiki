@@ -6,6 +6,7 @@ Springboot开发的web项目打jar包部署时，如果希望template模板及st
 │  ├─main
 │  │  ├─java
 │  │  ├─resources
+│  │  │  └─application.properties
 │  │  ├─static
 │  │  └─templates
 │  └─test
