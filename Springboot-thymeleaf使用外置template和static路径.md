@@ -98,3 +98,63 @@ private void configureThymeleafStaticVars(ThymeleafViewResolver viewResolver) {
 <body>
 </html>
 ```
+
+## 附四：使用thymeleaf简单制作vue组件
+用tab-bar做例子
+### tabar.html
+```html
+<!DOCTYPE html>
+<html lang="zh" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="tabar">
+<script type="text/x-template" id="tabar-tpl"> 
+  <div class="nav nav-tabs">
+    <a class="nav-item nav-link" href="#"
+        v-for="(tabName,tabKey) in tabs" v-show="!!tabName"
+        :class="{active: active == tabKey}"
+        @click="onClick(tabKey, tabName)">{{tabName}}</a>
+    <slot></slot>
+  </div>
+</script>
+<script th:inline="javascript">
+Vue.component('tabar', {
+  template: '#tabar-tpl',
+  props:{
+    tabs: [Object, Array],
+    active: [String, Number],
+  },
+  data() {
+    return {}
+  },
+  methods: {
+    onClick(tabKey, tabName){
+      this.$emit('click-tab', {key: tabKey, name: tabName})
+    },
+  }
+});
+</script>
+</th:block>
+</body>
+</html>
+```
+### 引入和使用
+```html
+<head>
+  <th:block th:include="tabar::tabar"></th:block>
+</head>
+<body>
+  <div id="root">
+    <tabar :tabs="tabs" :active="activeTab" @click-tab="activeTab=$event.key"></tabar>
+  </div>
+</body>
+<script>
+new Vue({
+  el: '#root',
+  data: {
+    tabs: {a:'Tab A', b:'Tab B'},
+    activeTab: 'a',
+  },
+  methods: {
+  },
+});
+</script>
