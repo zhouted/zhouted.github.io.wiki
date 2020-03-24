@@ -24,7 +24,7 @@ spring.thymeleaf.prefix=file:/pathto/yourproject/src/main/templates/
 <img th:src="@{/static/subpath/afile.png}"/>
 ```
 
-## 附1：content-path 相关处理
+## 附一：content-path 相关处理
 ### 配置项
 ```ini
 server.servlet.context-path=/myweb
@@ -37,7 +37,7 @@ server.servlet.context-path=/myweb
 ```
 注：在html模板里使用th:href或th:src时带"@"符号会自动处理contentPath
 
-## 附件2：为thymeleaf模板设置全局静态变量
+## 附二：为thymeleaf模板设置全局静态变量
 以配置第三方库路径为例
 ### 配置项
 ```ini
@@ -60,4 +60,40 @@ private void configureThymeleafStaticVars(ThymeleafViewResolver viewResolver) {
 ### 使用libBasePath引入第三方库(比如vue.js)
 ```html
 <script th:src="${libBasePath}+'libs/vue/2.6.10/vue.js'"></script>
+```
+
+## 附三：html模板共用head
+### common.html 里定义公用head
+```html
+<!DOCTYPE html>
+<html lang="zh" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no"/>
+    <link rel="stylesheet" th:href="${libBasePath}+'libs/twitter-bootstrap/4.3.1/css/bootstrap.min.css'"/>
+    <script th:src="${libBasePath}+'libs/vue/2.6.10/vue.js'"></script>
+    <link th:href="@{/static/base.css}" rel="stylesheet"/>
+    <script th:src="@{/static/base.js}"></script>
+    <script th:inline="javascript">var contentPath = /*[[${#request.contextPath}]]*/'';</script>
+</head>
+<body>
+</body>
+<html>
+```
+### index.html 里引用common::head
+```html
+<!DOCTYPE html>
+<html lang="zh" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>我的页面</title>
+    <th:block th:include="common::head"></th:block>
+    <link rel="stylesheet" th:href="@{/static/index.css}" />
+</head> 
+<body>
+<script th:inline="javascript">
+    var varForJs = /*[[${varForJs}]]*/{};
+</script>
+<script th:src="@{/static/index.js}"></script>
+<body>
+</html>
 ```
