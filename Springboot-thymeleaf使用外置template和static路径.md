@@ -59,5 +59,5 @@ private void configureThymeleafStaticVars(ThymeleafViewResolver viewResolver) {
 ```
 ### 使用libBasePath引入第三方库(比如vue.js)
 ```html
-<script th:src="${libBase}+'libs/vue/2.6.10/vue.js'"></script>
+<script th:src="${libBasePath}+'libs/vue/2.6.10/vue.js'"></script>
 ```
