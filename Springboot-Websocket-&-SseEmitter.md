@@ -1,5 +1,8 @@
-## Websocket 配置
-Springboot加入下面的依赖即可使用Websocket
+现代浏览器已经普遍支持WebSocket和EventSource，可以用它们实现与服务器的实时通信。
+WebSocket复杂些，但是双工的；EventSource相对简单且能自动重连，但仅支持服务端推。
+
+## WebSocket 配置
+Springboot加入下面的依赖即可使用WebSocket
 ```xml
 <dependency>
   <groupId>org.springframework.boot</groupId>
@@ -117,6 +120,10 @@ emitters.forEach(emitter -> {
 });
 ```
 
+## 客户端连接
+前端js对象WebSocket和EventSource分别用于连接这两种服务。
+具体用法略。
+
 ## Nginx需要的额外配置
 ### EventSource
 ```ini
@@ -133,3 +140,7 @@ proxy_http_version 1.1;
 proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "Upgrade";
 ```
+
+## 已知问题
+1. 火狐下EventSource中断之后不会自动重连。
+2. IE系列浏览器都不支持EventSource。
