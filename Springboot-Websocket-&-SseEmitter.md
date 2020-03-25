@@ -84,6 +84,39 @@ public class MyWebSocketHandler extends TextWebSocketHandler{
 }
 ```
 
+## SseEmitter 
+Controller方法返回SseEmitter对象即可为客户端提供EventSource
+```java
+private static Set<SseEmitter> emitters = new HashSet<>();
+@RequestMapping("/myweb/eventsource")
+@ResponseBody
+SseEmitter eventSource(String ch) {
+  SseEmitter emitter = new SseEmitter(0L);
+  emitters.put(emitter);//记下emitter用于之后发送数据
+  emitter.onCompletion(() -> {
+    emitters.remove(emitter);//做连接关闭后的处理(ch, emitter)...
+  });
+  emitter.onTimeout(() -> {
+    emitter.complete();
+  });
+  emitter.onError((e) -> {
+    emitter.completeWithError(e);
+  });
+  return emitter;
+}
+```
+向所有的emitters发送数据text
+```java
+SseEventBuilder builder = SseEmitter.event().data(text);
+emitters.forEach(emitter -> {
+  try {
+    emitter.send(builder);
+  } catch (Exception e) {
+    errors.add(emitter);
+  }
+});
+```
+
 ## Nginx需要的额外配置
 ### EventSource
 ```ini
