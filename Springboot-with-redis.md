@@ -97,3 +97,13 @@ public void sendMsg(String channel, String message){
   stringRedisTemplate.convertAndSend(channel, message);
 }
 ```
+
+## StringRedisTemplate的几个常见用法
+```java
+ValueOperations<String, String> ops = stringRedisTemplate.opsForValue();
+Long value = ops.increment(key) : ops.decrement(key);
+Set<String> keys = stringRedisTemplate.keys(keyPrefix);
+List<String> values = ops.multiGet(keys);
+stringRedisTemplate.delete(key);
+stringRedisTemplate.remame(key, newkey);
+```
