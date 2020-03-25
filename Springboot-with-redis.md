@@ -35,6 +35,24 @@ public class Application {
   }
 }
 ```
+### 使用缓存
+在类和方法分别用@CacheConfig和@Cacheable、@CachePut、@CacheEvict等注解即可。
+```java
+@Service
+@CacheConfig(cacheNames = "myprojectcache:somentity")
+public class SomentityService {
+  @Cacheable(key="#id")
+  public Somentity findById(Integer id) {
+    //TODO:
+  }
+}
+```
+如果注解方式不能满足要求，可以注入@Resource cacheManager调用其方法处理缓存。
+```java
+@Resource private CacheManager cacheManager;
+//获取cache
+cacheManager.getCache("myprojectcache:somentity").get/put/evict(...);
+```
 
 ## 声明消息队列所需的@Bean messageListenerContainer 
 ```java
@@ -46,5 +64,36 @@ public class RedisConfig {
     container.setConnectionFactory(connectionFactory);
     return container;
   }
+}
+
+### 定义MessageHandler
+```java
+@Component
+public interface RedisMessageHandler {
+  public void handleMessage(String message);
+}
+
+@Slf4j
+public class MyMessageHandler implements RedisMessageHandler {
+  @Override
+  public void handleMessage(String text) {
+    log.debug(text);
+  }
+}
+```
+### 在合适的类里注入messageListenerContainer，实现添加消息监听频道的方法，以及发送消息的方法
+```java
+@Autowired RedisMessageListenerContainer messageListenerContainer;
+@Synchronized public void addMessageListener(String channel) {
+  if (!exists(channel) {
+    MessageListenerAdapter listener = new MessageListenerAdapter(new MyMessageHandler(channel));
+    listener.afterPropertiesSet();
+    messageListenerContainer.addMessageListener(listener, new ChannelTopic(channel));
+  }
+}
+
+@Autowired private StringRedisTemplate stringRedisTemplate;
+public void sendMsg(String channel, String message){
+  stringRedisTemplate.convertAndSend(channel, message);
 }
 ```
