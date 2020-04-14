@@ -129,6 +129,32 @@ $.uploadCOS = function(upload){
   return deferred.promise();
 }
 ```
+用一个table显示上传进度
+```html
+<table class="table table-striped table-hover" v-show="uploads.length">
+  <thead>
+    <tr>
+      <th>#</th><th>文件</th><th class="text-center">进度</th><th class="text-center">操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr v-for="(upload, idx) in uploads">
+      <td>{{idx+1}}</td>
+      <td>{{upload.file.name}}</td>
+      <td class="text-center">
+        <div class="progress" style="height:1.5rem;">
+          <div class="progress-bar" role="progressbar" :style="{width: upload.progress.percent*100+'%'}" aria-valuemin="0" aria-valuemax="100">
+            {{(upload.progress.percent*100).toFixed(0)}}%({{upload.progress.loaded}}/{{upload.file.size}})
+          </div>
+        </div> 
+      </td>
+      <td class="text-center">
+        <button class="btn btn-link" @click="toggleTask(upload)">{{upload.uploading?'暂停':'继续'}}</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+```
 
 ## 后端sts服务
 pom.xml dependencies
