@@ -207,6 +207,8 @@ import com.tencent.cloud.CosStsClient;
 
 @Service
 public class CosService {
+  @Autowired CosConfig config;
+
   public JSONObject getCredential(String prefix) {
     TreeMap<String, Object> map = new TreeMap<String, Object>();
     try {
@@ -234,5 +236,16 @@ public class CosService {
     String sign = DigestUtils.md5DigestAsHex(String.format("%s/%s%d", config.getCdnKey(), key, ts).getBytes());
     return String.format("%s%s?sign=%s&t=%d", config.getCdnAp(), key, sign, ts);
   }
+}
+```
+CosConfig是配置类
+```java
+public class CosConfig {
+  private String bucket;//存储桶名
+  private String region;//存储区域
+  private String secretId;//访问密钥id
+  private String secretKey;//访问密钥key
+  private String cdnAp;//CDN接入点
+  private String cdnKey;//CDN鉴权key
 }
 ```
