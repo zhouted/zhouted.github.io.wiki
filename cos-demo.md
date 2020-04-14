@@ -162,6 +162,11 @@ public class CosController {
     JSONObject sts = cosService.getCredential(prefix);
     return sts.toString();
   }
+  @RequestMapping("/dl") //下载接口
+  void download(String key, HttpServletResponse response) throws IOException {
+    String url = cosService.getCdnUrl(key);
+    response.sendRedirect(url);
+  }
 }
 ```
 CosService.java
@@ -196,6 +201,7 @@ public class CosService {
     }
     return null;
   }
+  //获取带鉴权的cdn访问url。如果不使用cdn则需调用cos.generatePresignedUrl(req)生成带签名的url
   public String getCdnUrl(String key) {
     long ts = Instant.now().getEpochSecond();
     String sign = DigestUtils.md5DigestAsHex(String.format("%s/%s%d", config.getCdnKey(), key, ts).getBytes());
