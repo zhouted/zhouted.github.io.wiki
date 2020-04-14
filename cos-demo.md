@@ -1,4 +1,136 @@
-## pom.xml dependencies
+## 上传文件（前端）
+上传页面需引入cos-js-sdk
+```html
+<script src="tencent/cos-js-sdk-v5.min.js"></script>
+```
+使用html原生input file标签
+```html
+<input type="file" id="file" name="file" multiple="multiple" @change="onSelectFile">
+```
+或外包一层label
+```html
+<label>
+  <input type="file" id="file" name="file" hidden multiple="multiple" @change="onSelectFile">
+  <span>选择上传文件...</span>
+</label>
+```
+上传处理用到的js（示例使用了vue）
+```js
+new Vue({
+  el: '#root',
+  data: {
+    cos: null,
+    bucket: 'test-1301758919',
+    region: 'ap-guangzhou',
+    prefix: 'test/',//文件存放路径前缀
+    uploading: false,
+    uploads: [],//正在上传的对象
+  },
+  created: function () {
+    this.init();
+  },
+  methods: {
+    init: function () {
+      var vue = this;
+      vue.cos = $.newCos(vue.prefix);
+    },
+    onSelectFile: function ($event) {
+      var vue = this;
+      var files = $event.target.files;
+      if (!files || !files.length) {
+        return;
+      }
+      var ups = []; //upload promises
+      vue.uploading = true;
+      for (var i = 0; i < files.length; i++) { //循环上传所选文件
+        var file = files[i];
+        var upload = {
+          cos: vue.cos,
+          bucket: vue.bucket,
+          region: vue.region,
+          key: vue.prefix + file.name,
+          file: file,
+          uploading: true, //正在上传
+          progress: { //存放进度
+            uploaded: 0,
+            percent: 0
+          },
+        }
+        upload.onFinish = function (err, data) {
+          vue.load();
+          vue.uploads.splice(vue.uploads.indexOf(this), 1);
+        }
+        upload.onProgress = function (progress) {
+          this.progress = progress;
+          vue.uploads[vue.uploads.indexOf(this)] = this;
+        };
+        ups.push($.uploadFile(upload));
+        vue.uploads.push(upload);
+      }
+      $.when.apply($, ups).then(function () {
+        $event.target.value = '';
+        vue.uploading = false;
+      });
+    },
+    toggleTask: function (upload) { //暂停/继续上传任务
+      if (upload.uploading) {
+        upload.cos.pauseTask(upload.taskId);
+      } else {
+        upload.cos.restartTask(upload.taskId);
+      }
+      upload.uploading = !upload.uploading;
+    },
+  },
+}
+```
+公共方法可以注入到jquery
+```js
+//cos: new cos instance
+$.newCOS = function(prefix){
+  return new COS({
+    FileParallelLimit: 10,
+    getAuthorization: function(options, callback) {
+      console.log(options);
+      $.getJSON('/cos/sts', {prefix: prefix}, function(sts) {//后台提供的接口/cos/sts
+        var credentials = sts && sts.credentials;
+        if (!sts || !credentials) return console.error('credentials invalid');
+        callback({
+          TmpSecretId: credentials.tmpSecretId,
+          TmpSecretKey: credentials.tmpSecretKey,
+          XCosSecurityToken: credentials.sessionToken,
+          StartTime: sts.startTime,
+          ExpiredTime: sts.expiredTime,
+        });
+      });
+    }
+  });
+}
+//cos: upload file to cos
+$.uploadCOS = function(upload){
+  var deferred = $.Deferred();
+  var uploadParam = {
+      Bucket: upload.bucket||'test-1301758919',
+      Region: upload.region||'ap-guangzhou',
+      Key: upload.key||upload.file.name,
+      Body: upload.file,
+      onTaskReady: function(taskId) {
+          upload.taskId = taskId;
+      },
+      onProgress: function (progressData) {
+        upload.onProgress && upload.onProgress(progressData);
+      },
+  }
+  upload.cos.sliceUploadFile(uploadParam, function(err, data) {
+    //err && console.error(err);
+    upload.onFinish && upload.onFinish(err, data);
+    deferred.resolve(err, data);
+  });
+  return deferred.promise();
+}
+```
+
+## 后端sts服务
+pom.xml dependencies
 ```xml
 <dependency>
   <groupId>com.qcloud</groupId>
@@ -11,100 +143,63 @@
   <version>3.0.6</version>
 </dependency>
 ```
-## CosTest.java
+CosController.java
 ```java
-import java.util.List;
-import java.util.TreeMap;
-
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import cn.cloudbutterfly.demo.service.CosService;
 
-import com.qcloud.cos.COSClient;
-import com.qcloud.cos.ClientConfig;
-import com.qcloud.cos.auth.BasicCOSCredentials;
-import com.qcloud.cos.model.COSObjectSummary;
-import com.qcloud.cos.model.ListObjectsRequest;
-import com.qcloud.cos.model.ObjectListing;
-import com.qcloud.cos.region.Region;
+@RestController
+@RequestMapping("/cos")
+public class CosController {
+  @Autowired
+  CosService cosService;
+  
+  @RequestMapping("/sts") //获取cos临时密钥sts接口
+  String getSTS(String prefix) {
+    JSONObject sts = cosService.getCredential(prefix);
+    return sts.toString();
+  }
+}
+```
+CosService.java
+```java
+import java.time.Instant;
+import java.util.TreeMap;
+import org.json.JSONObject;
+import org.springframework.stereotype.Service;
+import org.springframework.util.DigestUtils;
 import com.tencent.cloud.CosStsClient;
 
-public class CosTest {
-	private static final String secretId = "********************************";
-	private static final String secretKey = "********************************";
-	private static final String bucket = "test-1301758919";
-	private static final String region = "ap-guangzhou";
-	private static COSClient cos;
-	
-	private static COSClient initClient() {
-		if (cos != null) {
-			cos.shutdown();
-		}
-		BasicCOSCredentials cred = new BasicCOSCredentials(secretId, secretKey);
-		ClientConfig clientConfig = new ClientConfig(new Region(region));
-		return cos = new COSClient(cred, clientConfig);
-	}
-	
-	private static void shutdownClient() {
-		if (cos != null) {
-			cos.shutdown();
-		}
-		cos = null;
-	}
-	
-	public static List<COSObjectSummary> listObjects(String prefix, Integer max) {
-		ListObjectsRequest listObjectsRequest = new ListObjectsRequest();
-		listObjectsRequest.setBucketName(bucket);
-		listObjectsRequest.setPrefix(prefix);
-		listObjectsRequest.setMaxKeys(1000);
-		ObjectListing objectListing = null;
-		try {
-			cos = initClient();
-			objectListing = cos.listObjects(listObjectsRequest);
-			List<COSObjectSummary> list = objectListing.getObjectSummaries();
-			return list;
-		} catch (Exception e) {
-			e.printStackTrace();
-		} finally {
-			shutdownClient();
-		}
-		return null;
-	}	
-	
-	public static JSONObject getCredential(String prefix) {
-		TreeMap<String, Object> map = new TreeMap<String, Object>();
+@Service
+public class CosService {
+  public JSONObject getCredential(String prefix) {
+    TreeMap<String, Object> map = new TreeMap<String, Object>();
+    try {
+      map.put("SecretId", config.getSecretId());
+      map.put("SecretKey", config.getSecretKey());
+      map.put("durationSeconds", 1800);
+      map.put("bucket", config.getBucket());
+      map.put("region", config.getRegion());
+      map.put("allowPrefix", prefix == null ? "*" : prefix + "*");
+      String[] allowActions = new String[] {
+          "name/cos:InitiateMultipartUpload", "name/cos:ListMultipartUploads", "name/cos:ListParts", "name/cos:UploadPart", "name/cos:CompleteMultipartUpload",// 分片上传 
+        };
+      map.put("allowActions", allowActions);
 
-		try {
-			map.put("SecretId", secretId);
-			map.put("SecretKey", secretKey);
-			map.put("durationSeconds", 1800);
-			map.put("bucket", bucket);
-			map.put("region", region);
-			map.put("allowPrefix", prefix);
-			String[] allowActions = new String[] {
-					"name/cos:PutObject",// 简单上传
-					"name/cos:PostObject",// 表单上传
-				};
-			map.put("allowActions", allowActions);
-
-			JSONObject credential = CosStsClient.getCredential(map);
-			return credential;
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
-	}
-	
-	public static void main(String[] args) {
-		//list objects success
-		List<COSObjectSummary> objects = listObjects("", 10);
-		if (objects != null) {
-			for (COSObjectSummary obj : objects) {
-				System.out.println(obj.getKey());
-			}
-		}
-		
-		//getCredential result = {"code":-2700,"location":"com.qcloud.Common.Request:225","message":"api sdk throw exception! java.net.SocketTimeoutException: connect timed out"}
-		JSONObject credential = getCredential("*");
-		System.out.println(credential);
-	}
+      JSONObject credential = CosStsClient.getCredential(map);
+      return credential;
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+    return null;
+  }
+  public String getCdnUrl(String key) {
+    long ts = Instant.now().getEpochSecond();
+    String sign = DigestUtils.md5DigestAsHex(String.format("%s/%s%d", config.getCdnKey(), key, ts).getBytes());
+    return String.format("%s%s?sign=%s&t=%d", config.getCdnAp(), key, sign, ts);
+  }
 }
 ```
