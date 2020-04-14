@@ -1,6 +1,6 @@
 COS是腾讯云提供的一种高扩展、低成本、可靠和安全存储海量文件的分布式存储服务，用户可通过网络随时存储和查看数据。
 ## 上传文件（前端）
-上传页面需引入cos-js-sdk
+上传页面需引入cos-js-sdk（下载：[XML JavaScript SDK](https://cos-sdk-archive-1253960454.file.myqcloud.com/cos-js-sdk-v5/latest/cos-js-sdk-v5.zip)）
 ```html
 <script src="tencent/cos-js-sdk-v5.min.js"></script>
 ```
