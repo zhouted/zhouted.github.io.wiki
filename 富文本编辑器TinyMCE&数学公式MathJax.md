@@ -2,3 +2,30 @@
 * https://github.com/tinymce/tinymce/archive/5.2.2.zip
 * https://github.com/mathjax/MathJax-src/archive/3.0.5.zip
 * https://github.com/dimakorotkov/tinymce-mathjax
+
+## 插件使用
+```html
+<script src="/pathto/tinymce/tinymce.min.js"></script>
+<div class="tinymce" id="tinymce" name="tinymce"></div>
+```
+```javascript
+var options = {
+    selector: '#tinymce',
+    plugins: "advlist autolink autoresize autosave charmap code emoticons fullscreen hr image link lists media paste tabfocus table visualblocks visualchars wordcount",
+    toolbar: "undo redo | formatselect fontsizeselect | bullist numlist | bold italic underline | alignleft aligncenter alignright alignjustify | outdent indent | removeformat | link unlink | uploadimg image media | emoticons charmap mathjax | fullscreen", 
+    inline: true,
+    images_upload_handler: function (blobInfo, succFun, failFun) {
+      //upload blobInfo(image data) to your server, when success then succFun.call(this, imgUrl), when fail failFun.call(this, errMsg);
+    },
+    external_plugins: {mathjax: '/pathto/tinymce/plugins/mathjax/plugin.min.js'},
+    mathjax: {
+      lib: '/pathto/mathjax/tex-mml-chtml.js',
+      //symbols: {start: '\\(', end: '\\)'}, //optional: mathjax symbols
+      //className: "math-tex", //optional: mathjax element class
+      //configUrl: '/pathto/tinymce/plugins/mathjax/config.js' //optional: mathjax config js
+    },
+};
+tinymce.init(options).then(function(e){
+  //inited: do something you want.
+});
+```
