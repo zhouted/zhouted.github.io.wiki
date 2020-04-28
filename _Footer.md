@@ -1,4 +1,5 @@
 <a href="http://www.cloudbutterfly.com.cn/" target="_blank">
   <img src="http://www.cloudbutterfly.com.cn/template/index/default/images/logo-1.png" height="60px" />
 </a>
-<a href="https://www.alives.cn/">&nbsp;</a>
+&nbsp;
+<a href="https://www.alives.cn/" target="_blank">&nbsp;</a>
