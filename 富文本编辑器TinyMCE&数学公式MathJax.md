@@ -5,7 +5,7 @@
 
 ## 插件使用
 ```html
-<script src="/pathto/tinymce/tinymce.min.js"></script>
+<script type="text/javascript" src="/pathto/tinymce/tinymce.min.js"></script>
 <div class="tinymce" id="tinymce" name="tinymce"></div>
 ```
 ```javascript
@@ -28,4 +28,8 @@ var options = {
 tinymce.init(options).then(function(e){
   //inited: do something you want.
 });
+```
+## 显示公式
+```html
+<script type="text/javascript" src="/pathto/mathjax/tex-mml-chtml.js"></script>
 ```
