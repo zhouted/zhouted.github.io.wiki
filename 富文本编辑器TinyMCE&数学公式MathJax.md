@@ -2,6 +2,7 @@
 * https://github.com/tinymce/tinymce/archive/5.2.2.zip
 * https://github.com/mathjax/MathJax-src/archive/3.0.5.zip
 * https://github.com/dimakorotkov/tinymce-mathjax
+* http://tinymce.ax-z.cn/static/tiny/langs/zh_CN.js
 
 ## 插件使用
 ```html
@@ -33,3 +34,6 @@ tinymce.init(options).then(function(e){
 ```html
 <script type="text/javascript" src="/pathto/mathjax/tex-mml-chtml.js"></script>
 ```
+## 参考资料
+* https://www.cnblogs.com/mqingqing123/p/12026817.html
+* http://tinymce.ax-z.cn/
