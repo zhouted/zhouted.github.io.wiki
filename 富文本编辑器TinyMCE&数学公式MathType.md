@@ -34,12 +34,12 @@ tinymce.init(options).then(function(e){
 });
 ```
 ## 解决加载慢的问题
-由于demo的editorUrl是指向"http://www.wiris.net/demo/editor/editor"的，把加载最慢的editor.js文件下下来保存到“apache-tomcat/webapps/pluginwiris_engine/editor/”下（该路径是tomcat自动从pluginwiris_engine.war解压出来的）。
+由于demo的editorUrl是指向 http://www.wiris.net/demo/editor/editor 的，把加载最慢的 editor.js 文件下下来保存到“apache-tomcat/webapps/pluginwiris_engine/editor/”下（该路径是tomcat自动从pluginwiris_engine.war解压出来的）。
 打开/pathto/tinymce/plugins/tiny_mce_wiris/src/下的源代码，全局查找“editorUrl”定位到“script.src = `${editorUrl}...”行在其下面添加一行代码：
 ```js
 script.src = `/pluginwiris_engine/editor/editor.js`;
 ```
-重现编译得到新的/pathto/tinymce/plugins/tiny_mce_wiris/plugin.min.js即可。
+重新编译得到新的/pathto/tinymce/plugins/tiny_mce_wiris/plugin.min.js即可。
 之后再打开公式编辑即会从本站下载editor.js文件速度明细加快。
 
 ## 显示公式
