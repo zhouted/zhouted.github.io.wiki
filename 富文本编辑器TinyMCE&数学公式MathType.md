@@ -40,7 +40,7 @@ tinymce.init(options).then(function(e){
 script.src = `/pluginwiris_engine/editor/editor.js`;
 ```
 重新编译得到新的/pathto/tinymce/plugins/tiny_mce_wiris/plugin.min.js即可。
-之后再打开公式编辑即会从本站下载editor.js文件速度明细加快。
+之后再打开公式编辑即会从本站下载editor.js文件速度明显加快。
 
 ## 显示公式
 ```html
