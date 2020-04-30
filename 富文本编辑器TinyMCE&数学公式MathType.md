@@ -1,16 +1,4 @@
 ## 插件下载
-* 
-* [MathJax-3.0.5.zip](https://github.com/mathjax/MathJax-src/archive/3.0.5.zip)
-* [tinymce-mathjax](https://github.com/dimakorotkov/tinymce-mathjax)
-* 
-
-## 安装部署
-* 解压tinymce_5.2.2.zip，取js下的tinymce文件夹的内容
-* 解压MathJax-3.0.5.zip，取es5下的内容
-* 把tinymce-mathjax命名为mathjax放到tinymce/plugins/下
-* 把zh_CN.js放到tinymce/langs/下
-
-## 插件下载
 * [tinymce_5.2.2.zip](https://github.com/tinymce/tinymce/archive/5.2.2.zip)
 * [java-tiny_mce_wiris-7.17.0.1426.zip](http://www.wiris.com/en/downloads/files/1528/java-tiny_mce_wiris-7.17.0.1426.zip)
 * [zh_CN.js](http://tinymce.ax-z.cn/static/tiny/langs/zh_CN.js)
