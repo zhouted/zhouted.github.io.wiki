@@ -41,8 +41,9 @@ quasar dev
 ```
 
 ## 安装并配置vscode
-* 下载：[VSCodeSetup-x64-1.45.0.exe](https://code.visualstudio.com/docs/?dv=win64)
-* 插件：ESLint Prettier Vetur
+* 安装包：[VSCodeSetup-x64-1.45.0.exe](https://code.visualstudio.com/docs/?dv=win64)
+* 安装插件：ESLint Prettier Vetur
+Control+Shit+P打开Settings(JSON)加如下配置：
 ```json
 {
     "editor.formatOnPaste": true,
@@ -71,3 +72,4 @@ quasar dev
     "prettier.singleQuote": true
 }
 ```
+之后就可以打开/your/workshop/quapp文件夹愉快的撸代码了:)
