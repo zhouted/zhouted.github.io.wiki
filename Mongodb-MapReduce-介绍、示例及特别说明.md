@@ -2,11 +2,11 @@
 
 ---
 
-##介绍
+## 介绍
 Map-Reduce是一种计算模型，简单的说就是将大批量的工作（数据）分解（MAP）执行，然后再将结果合并成最终结果（REDUCE）。
 MongoDB提供的Map-Reduce非常灵活，可以高效的进行大规模数据的统计分析。
-##语法
-###格式一
+## 语法
+### 格式一
 ```js
 db.collection.mapReduce(
    function() {emit(key,value)},//map 函数
@@ -22,7 +22,7 @@ db.collection.mapReduce(
     limit: <number>,
 }
 ```
-###格式二
+### 格式二
 ```js
 db.runCommand({
      mapReduce: <collection>,
@@ -40,7 +40,7 @@ db.runCommand({
      collation: <document>
 })
 ```
-##示例
+## 示例
 示例集合`person`存储各省市居民的姓名、性别等记录
 ```js
 1.{
@@ -134,7 +134,7 @@ db.person.mapReduce(
     ...
 ]
 ```
-##特别说明
+## 特别说明
 
  1. 当key对应的value只有一组时不会触发reduce。所以，map函数emit的value值的格式最好和reduce函数return值一致，避免最终的结果不一致。
  2. 同一个key可能会触发多次reduce，即reduce接收的values中有些item元素可能是已经reduced的，累积时要考虑这种情况（即values包含直接emit的value，也包含reduce返回的value）。
