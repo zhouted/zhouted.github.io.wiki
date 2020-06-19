@@ -1,13 +1,11 @@
-# JS的缺陷
-
-标签（空格分隔）： javascript
+标签： javascript
 
 ---
 
 JS从诞生到现在已经二十几年了，在其演进中难免引入了一些bug，且积习难改。理解这些缺陷有助于避开那些新手陷阱。
 
-##typeof相关
-###Null和Undefined
+## typeof相关
+### Null和Undefined
 他们都是基本类型，也都只对应一个常量值（分别是null和undefined）。
 ```js
 //已知:
@@ -17,7 +15,7 @@ typeof null === 'null'//但，不是这样
 //真相是:
 typeof null === 'object'//null是指空对象，空对象也是对象！
 ```
-###Object、Array、Function、RegExp、Date、Error、...
+### Object、Array、Function、RegExp、Date、Error、...
 这些本质上都是对象类型。
 ```js
 //已知：
@@ -28,7 +26,7 @@ typeof [] === 'array'//但，不是这样的
 //真相是：
 typeof [] === 'object'//数组也是对象，基本类型外的除了函数都是对象。
 ```
-###typeof一览表
+### typeof一览表
 | 类型    | Type    | 值    |  typeof   |
 | ------  | -----   | ----- | ----      |
 | 布尔    | Boolean | true  | 'boolean' |
@@ -43,8 +41,8 @@ typeof [] === 'object'//数组也是对象，基本类型外的除了函数都�
 | 函数*   | Function|function(){}|'function'|
 | 类      | Function|class{}|'function'|
 
-##相等比较
-###宽松比较==
+## 相等比较
+### 宽松比较==
 相等操作符比较两个值是否可能相等，即如果类型不同则进行可能的类型转换。
 ```js
 0==''//true
@@ -57,7 +55,7 @@ null==undefined//true
 null==true || null==false//false
 undefined==true || undefined==false//false
 ```
-###严格比较===
+### 严格比较===
 全等操作符比较两个值是否严格相等，即要求类型一样，也要求值相同。
 ```js
 null===null//true
@@ -67,7 +65,7 @@ null===undefined//false
 0===-0//true
 NaN===NaN//false?--这个比较有性格
 ```
-###同值相等Object.is()比较
+### 同值相等Object.is()比较
 Object.js()比较的结果同全等操作符，除了下面这两个相反：
 ```js
 Objecct.is(NaN,NaN)//true
