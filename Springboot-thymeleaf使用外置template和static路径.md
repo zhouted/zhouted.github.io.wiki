@@ -24,12 +24,24 @@ spring.thymeleaf.prefix=file:/pathto/yourproject/src/main/templates/
 <script th:src="@{/static/subpath/afile.js}"></script>
 <img th:src="@{/static/subpath/afile.png}"/>
 ```
+注：link favicon不知为何不能加static:(
 
 ## 附一：content-path 相关处理
 ### 配置项
 ```ini
 server.servlet.context-path=/myweb
 ```
+### 后端获取basePath
+```java
+public static String getWebBasePath() {
+  RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+  if (requestAttributes == null) return null;//防止意外
+  HttpServletRequest request = ((ServletRequestAttributes) requestAttributes).getResponse();
+  if (request == null) return null;//防止意外
+  return String.format("%s://%s:%s%s/", request.getScheme(), request.getServerName(), request.getServerPort(), request.getContextPath());
+}
+```
+
 ### 在js里获取contentPath
 ```js
 <script th:inline="javascript">
