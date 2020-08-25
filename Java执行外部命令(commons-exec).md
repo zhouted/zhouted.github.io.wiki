@@ -109,30 +109,71 @@ public class CmdHelper {
 
 		// 测试同步执行
 		CmdHandler result = CmdHelper.run(command, null, 3000);
-		if (result.getException() != null) {
-			ExecuteWatchdog watchdog = result.getWatchdog();
-			if (watchdog != null && watchdog.killedProcess()) {
-				System.out.println("Process timeout exit: " + result.getExitValue());
-			} else {
-				System.out.println(result.getException().getMessage());
-			}
-		} else {
-			System.out.println("Process success exit: " + result.getExitValue());
-		}
+		System.out.println(result.resultString());
 
 		// 测试异步执行
 		CmdHelper.exec(command, null, 0).thenAccept(cmdHandler -> {
-			if (cmdHandler.getException() != null) {
-				ExecuteWatchdog watchdog = cmdHandler.getWatchdog();
-				if (watchdog != null && watchdog.killedProcess()) {
-					System.out.println("Process timeout exit: " + cmdHandler.getExitValue());
-				} else {
-					System.out.println(cmdHandler.getException().getMessage());
-				}
-			} else {
-				System.out.println("Process success exit: " + cmdHandler.getExitValue());
-			}
+    			System.out.println(cmdHandler.resultString());
 		});
+	}
+}
+```
+
+## CmdHandler.java
+```java
+import org.apache.commons.exec.DefaultExecuteResultHandler;
+import org.apache.commons.exec.ExecuteException;
+import org.apache.commons.exec.ExecuteWatchdog;
+import org.apache.commons.exec.Executor;
+
+public class CmdHandler extends DefaultExecuteResultHandler {
+	Executor executor;
+	Runnable callback;
+	
+	public CmdHandler(Executor executor) {
+		this.executor = executor;
+	}
+	
+	public void setCallback(Runnable callback) {
+		this.callback = callback;
+	}
+	
+	public Executor getExecutor() {
+		return this.executor;
+	}
+	
+	public ExecuteWatchdog getWatchdog() {
+		if (this.executor == null) return null;
+		return this.executor.getWatchdog();
+	}
+	
+	public String resultString() {
+		String retMsg = "complete";
+		if (this.getException() != null) {
+			ExecuteWatchdog watchdog = this.getWatchdog();
+			if (watchdog != null && watchdog.killedProcess()) {
+				retMsg = "timeout";
+			} else {
+				retMsg = this.getException().getMessage();
+			}
+		}
+		return this.getExitValue() + ":" + retMsg;
+	}
+
+	@Override
+	public void onProcessComplete(int exitValue) {
+		super.onProcessComplete(exitValue);
+		if (callback != null) {
+			callback.run();
+		}
+	}
+
+	@Override
+	public void onProcessFailed(ExecuteException e) {
+		super.onProcessFailed(e);
+		if (callback != null) {
+			callback.run();
+		}
 	}
 }
 ```
