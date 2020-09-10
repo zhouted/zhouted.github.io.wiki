@@ -2,14 +2,15 @@
 
 ---
 
-记录使用spring security的核心配置和相关组件。要点：
+记录spring boot项目使用spring security的核心配置和相关组件。要点：
  1. 支持自定义页面登录
  2. 支持AJAX登录/登出
  3. 支持RBAC权限控制
  4. 支持增加多种认证方式
- 5. 支持SessionId放在Header的X-Auth-Token里
+ 5. 支持集群部署（会话共享redis存储）
+ 6. 支持SessionId放在Header的X-Auth-Token里
  
-## pom.xml
+## 项目依赖 pom.xml
 ```xml
 <dependency>
 	<groupId>org.springframework.boot</groupId>
@@ -36,7 +37,9 @@
 	<artifactId>spring-session-data-redis</artifactId>
 </dependency>
 ```
-## 配置类 SecurityConfig.java
+相关参考：[关于redis][1]  [关于thymeleaf][2] 
+
+## Security配置类 SecurityConfig.java
 ```java
 import java.util.Arrays;
 import java.util.List;
@@ -271,7 +274,7 @@ public class ExitSuccessHandler extends SimpleUrlLogoutSuccessHandler {
 }
 ```
 ## 解析SessionId的类 HeaderCookieHttpSessionIdResolver.java
-优先从Header里找X-Auth-Token作为SessionId，以适应不支持Cookie的情况。
+增加优先从Header里找X-Auth-Token作为SessionId，以适应不支持Cookie的情况。
 这个类就是把CookieHttpSessionIdResolver和HeaderHttpSessionIdResolver柔和在一起而已。
 对应配置@Bean httpSessionIdResolver。
 ```java
@@ -462,7 +465,7 @@ public class AuthController {
 
 Spring security另一种常用的权限控制方式是配置@EnableGlobalMethodSecurity(prePostEnabled = true)，在方法上使用@PreAuthorize("hasPermission('PXX')")。但用这种方法注解的url，不支持用在thymeleaf模板的sec:authorize-url中。
 
-ps1.thymeleaf 提供了前端判断权限的扩展，参加 [thymeleaf-extras-springsecurity][1] & [thymeleaf sec:标签的使用][2]
+ps1.thymeleaf 提供了前端判断权限的扩展，参见 [thymeleaf-extras-springsecurity][3] & [thymeleaf sec:标签的使用][4]
 ```java
 import java.util.ArrayList;
 import java.util.Collection;
@@ -635,5 +638,7 @@ SpringBoot默认的Whitelabel Error Page需要定制，只要把错误页面模�
 类似5xx.html，略。
 
 
-  [1]: https://github.com/thymeleaf/thymeleaf-extras-springsecurity#features
-  [2]: https://bbs.csdn.net/topics/395885691
+  [1]: https://www.zybuluo.com/TedZhou/note/1719210
+  [2]: https://www.zybuluo.com/TedZhou/note/1719214 "关于thymeleaf"
+  [3]: https://github.com/thymeleaf/thymeleaf-extras-springsecurity#features
+  [4]: https://bbs.csdn.net/topics/395885691
