@@ -2,8 +2,12 @@
 
 ---
 
-记录使用spring security的核心配置和相关组件。
-
+记录使用spring security的核心配置和相关组件。要点：
+ 1. 支持自定义页面登录
+ 2. 支持AJAX登录/登出
+ 3. 支持RBAC权限控制
+ 4. 支持增加多种认证方式
+ 
 ## pom.xml
 ```xml
 <dependency>
@@ -12,11 +16,11 @@
 </dependency>
 <dependency>
 	<groupId>org.springframework.boot</groupId>
-	<artifactId>spring-boot-starter-thymeleaf</artifactId>
+	<artifactId>spring-boot-starter-security</artifactId>
 </dependency>
 <dependency>
 	<groupId>org.springframework.boot</groupId>
-	<artifactId>spring-boot-starter-security</artifactId>
+	<artifactId>spring-boot-starter-thymeleaf</artifactId>
 </dependency>
 <dependency>
 	<groupId>org.thymeleaf.extras</groupId>
@@ -50,7 +54,24 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	private AuthProviderUsernamePassword authProviderUsernamePassword;
 	@Autowired
 	private AuthSuccessHandler authSuccessHandler;
-	//private static String[] INGORE_URLS = {"/callback/**", "/public/**",};
+	@Autowired
+	private AuthFailureHandler authFailureHandler;
+	@Autowired
+	private ExitSuccessHandler exitSuccessHandler;
+	
+	@Bean
+	protected AuthenticationFailureHandler authenticationFailureHandler() {
+		authFailureHandler.setDefaultFailureUrl("/login?error");
+		return authFailureHandler;
+	}
+	
+	@Bean
+	protected LogoutSuccessHandler logoutSuccessHandler() {
+		exitSuccessHandler.setDefaultTargetUrl("/login?logout");
+		return exitSuccessHandler;
+	}
+
+	private static String[] INGORE_URLS = {"/login", "/error",};
 
 	@Override
 	public void configure(WebSecurity webSecurity) {
@@ -62,11 +83,17 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	protected void configure(HttpSecurity httpSecurity) throws Exception {
 		httpSecurity
 			.authorizeRequests()
-				//.antMatchers(INGORE_URLS).permitAll()
+				.antMatchers(INGORE_URLS).permitAll()
 				.anyRequest().authenticated()
 				.accessDecisionManager(accessDecisionManager())//如果不需要权限验证，去掉这句即可
-		.and().formLogin().successHandler(authSuccessHandler).loginPage("/login").permitAll()
-		.and().logout().permitAll()
+		.and()
+		    .formLogin()
+		        .successHandler(authSuccessHandler)
+		        .failureHandler(authFailureHandler)
+		        .loginPage("/login")//.permitAll()
+		.and()
+			.logout()
+				.logoutSuccessHandler(logoutSuccessHandler())//.permitAll()
 		//.and().rememberMe()
 		.and().csrf().disable();
 	}
@@ -160,7 +187,69 @@ public class AuthSuccessHandler extends SavedRequestAwareAuthenticationSuccessHa
 		AuthUser aUser = (AuthUser) authentication.getPrincipal();
 		System.out.printf("User %s login, ip: %s, url: ", aUser.getUsername(), ip, targetUrl);
 		
+		if (WebUtils.isAjaxReq(request)) {//ajax登录
+			response.sendError(200, "success");
+            return;
+		}
 		super.onAuthenticationSuccess(request, response, authentication);
+	}
+}
+```
+## 登录成功处理 AuthFailureHandler.java
+配置于formLogin().failureHandler()，可选。
+```java
+import java.io.IOException;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
+import org.springframework.security.web.savedrequest.SavedRequest;
+import org.springframework.stereotype.Component;
+
+@Component
+public class AuthFailureHandler extends SimpleUrlAuthenticationFailureHandler {
+	@Override
+	public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
+			AuthenticationException exception) throws IOException, ServletException {
+		String uaSummary = WebUtils.getUserAgentSummary(request);
+		String ip = request.getRemoteAddr();
+		String username = request.getParameter("username");
+		System.out.printf("User %s login failed, ip: %s, ua: %s", username, ip, uaSummary);
+		super.saveException(request, exception);
+		if (WebUtils.isAjaxReq(request)) {//ajax登录
+		    //为什么用sendError会导致302重定向到login页面?
+		    //--When you invoke sendError it will dispatch the request to /error (it the error handling code registered by Spring Boot. However, Spring Security will intercept /error and see that you are not authenticated and thus redirect you to a log in form.
+			response.sendError(403, exception.getMessage());
+			return;
+		}
+		response.sendRedirect("login?error");
+	}
+}
+```
+## 登出成功处理 ExitSuccessHandler.java
+配置于logout().logoutSuccessHandler()，可选。
+```java
+import java.io.IOException;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ExitSuccessHandler extends SimpleUrlLogoutSuccessHandler {
+	@Override
+	public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
+			throws IOException, ServletException {
+		if (WebUtils.isAjaxReq(request)) {//ajax登录
+			response.sendError(200, "success");
+			return;
+		}
+		super.onLogoutSuccess(request, response, authentication);
 	}
 }
 ```
