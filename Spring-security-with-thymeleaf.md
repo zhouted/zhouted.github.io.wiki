@@ -7,6 +7,7 @@
  2. 支持AJAX登录/登出
  3. 支持RBAC权限控制
  4. 支持增加多种认证方式
+ 5. 支持SessionId放在Header的X-Auth-Token里
  
 ## pom.xml
 ```xml
@@ -25,6 +26,14 @@
 <dependency>
 	<groupId>org.thymeleaf.extras</groupId>
 	<artifactId>thymeleaf-extras-springsecurity5</artifactId>
+</dependency>
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+<dependency>
+	<groupId>org.springframework.session</groupId>
+	<artifactId>spring-session-data-redis</artifactId>
 </dependency>
 ```
 ## 配置类 SecurityConfig.java
@@ -45,6 +54,9 @@ import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.web.access.expression.WebExpressionVoter;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.session.web.http.HttpSessionIdResolver;
 
 @Configuration
 @EnableWebSecurity
@@ -116,6 +128,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	@Bean
 	protected AuthDecisionVoter authDecisionVoter() {
 		return new AuthDecisionVoter();
+	}
+	
+	@Bean
+	public HttpSessionIdResolver httpSessionIdResolver() {
+		return new HeaderCookieHttpSessionIdResolver();
 	}
 }
 ```
@@ -250,6 +267,44 @@ public class ExitSuccessHandler extends SimpleUrlLogoutSuccessHandler {
 			return;
 		}
 		super.onLogoutSuccess(request, response, authentication);
+	}
+}
+```
+## 解析SessionId的类 HeaderCookieHttpSessionIdResolver.java
+优先从Header里找X-Auth-Token作为SessionId，以适应不支持Cookie的情况。
+这个类就是把CookieHttpSessionIdResolver和HeaderHttpSessionIdResolver柔和在一起而已。
+对应配置@Bean httpSessionIdResolver。
+```java
+import java.util.List;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.session.web.http.CookieHttpSessionIdResolver;
+import org.springframework.session.web.http.HeaderHttpSessionIdResolver;
+import org.springframework.session.web.http.HttpSessionIdResolver;
+
+public class HeaderCookieHttpSessionIdResolver implements HttpSessionIdResolver {
+	protected HeaderHttpSessionIdResolver headerResolver = HeaderHttpSessionIdResolver.xAuthToken();
+	protected CookieHttpSessionIdResolver cookieResolver = new CookieHttpSessionIdResolver();
+
+	@Override
+	public List<String> resolveSessionIds(HttpServletRequest request) {
+		List<String> sessionIds = headerResolver.resolveSessionIds(request);
+		if (sessionIds.isEmpty()) {
+			sessionIds = cookieResolver.resolveSessionIds(request);
+		}
+		return sessionIds;
+	}
+
+	@Override
+	public void setSessionId(HttpServletRequest request, HttpServletResponse response, String sessionId) {
+		headerResolver.setSessionId(request, response, sessionId);
+		cookieResolver.setSessionId(request, response, sessionId);
+	}
+
+	@Override
+	public void expireSession(HttpServletRequest request, HttpServletResponse response) {
+		headerResolver.expireSession(request, response);
+		cookieResolver.expireSession(request, response);
 	}
 }
 ```
