@@ -1,4 +1,4 @@
-标签： java
+标签： java wechat 微信网页认证 微信分享 微信支付
 ---
 
 ## WeixinService.java
