@@ -18,7 +18,7 @@ import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class RestTemplateConfig {
-	@Bean
+    @Bean
     public RestTemplate restTemplate(ClientHttpRequestFactory factory){
         RestTemplate template = new RestTemplate(factory);
 		StringHttpMessageConverter stringHttpMessageConverter = new StringHttpMessageConverter(Charset.forName("UTF-8"));  //避免中文乱码
