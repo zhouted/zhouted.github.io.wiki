@@ -40,7 +40,7 @@ public class RestTemplateConfig {
 调用restTemplate.getXXX()或postXXX()方法即可发起对应Method的http请求。特殊的请求头和请求体可以在request参数里使用HttpEntity。如调用下面这个方法可以把data封装成xml请求：
 ```java
 HttpEntity<String> genXmlRequest(Object data) {
-	HttpHeaders headers = new HttpHeaders();
+    HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_XML);
     String body = XmlUtils.stringify(data, "xml");
     return new HttpEntity<String>(body, headers);
