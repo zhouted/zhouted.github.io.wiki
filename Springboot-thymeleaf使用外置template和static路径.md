@@ -26,6 +26,41 @@ spring.thymeleaf.prefix=file:/pathto/yourproject/src/main/templates/
 ```
 注：link favicon不知为何不能加static:(
 
+## 把static和template合并，方便一起编辑
+实践中发现，html模板和对应的静态文件(js,css,images等)分开在两处不方便编辑。尝试把他们合并到同一个文件夹下。首先只要修改下面两个配置都指向一个地方(比如webroot)：
+```ini
+spring.resources.static-locations=file:/pathto/yourproject/src/main/webroot/
+spring.thymeleaf.prefix=file:/pathto/yourproject/src/main/webroot/
+```
+只是这样会导致html模板也可以被用户直接访问，不太安全。需要调整一下security配置：
+- 配置方法configure(WebSecurity webSecurity) ：
+```java
+// 忽略静态资源改为只忽略特定类型的静态资源，目的是不忽略*.html模板
+//webSecurity.ignoring().antMatchers("/static/**");
+webSecurity.ignoring().antMatchers("/static/**/*.js");
+webSecurity.ignoring().antMatchers("/static/**/*.css");
+webSecurity.ignoring().antMatchers("/static/**/*.jpg");
+webSecurity.ignoring().antMatchers("/static/**/*.png");
+```
+- 配置方法configure(HttpSecurity httpSecurity)：
+```java
+//禁止直接访问html模板
+httpSecurity.authorizeRequests().antMatchers("/static/**/*.html").denyAll()
+```
+
+## Spring boot 处理 error 
+[参考：][1] https://www.cnblogs.com/hyl8218/p/10754894.html
+Spring boot 处理 error 的基本流程：
+Controller -> 发生错误 -> BasicErrorController -> 根据 @RequestMapping(produces) 判断调用 errorHtml 或者 error 方法，然后：
+errorHtml -> getErrorAttributes -> ErrorViewResolver -> 错误显示页面
+error -> getErrorAttributes -> @ResponseBody (直接返回JSON)
+
+## 附：为静态文件加md5（避免浏览器缓存旧文件）
+```ini
+spring.resources.chain.strategy.content.enabled=true
+spring.resources.chain.strategy.content.paths=/**
+```
+
 ## 附一：content-path 相关处理
 ### 配置项
 ```ini
@@ -41,7 +76,6 @@ public static String getWebBasePath() {
   return String.format("%s://%s:%s%s/", request.getScheme(), request.getServerName(), request.getServerPort(), request.getContextPath());
 }
 ```
-
 ### 在js里获取contentPath
 ```js
 <script th:inline="javascript">
@@ -83,6 +117,7 @@ private void configureThymeleafStaticVars(ThymeleafViewResolver viewResolver) {
 <head th:fragment="head">
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no"/>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="${libBasePath}+'libs/twitter-bootstrap/4.3.1/css/bootstrap.min.css'"/>
     <script th:src="${libBasePath}+'libs/vue/2.6.10/vue.js'"></script>
     <link th:href="@{/static/base.css}" rel="stylesheet"/>
@@ -150,7 +185,7 @@ Vue.component('tabar', {
 </html>
 ```
 ### 引入和使用
-```html
+``` html
 <head>
   <th:block th:include="tabar::tabar"></th:block>
 </head>
@@ -171,3 +206,6 @@ new Vue({
 });
 </script>
 ```
+
+
+  [1]: https://www.cnblogs.com/hyl8218/p/10754894.html
