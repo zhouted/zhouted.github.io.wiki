@@ -1,3 +1,5 @@
+Editing 更新网站ssl证书导致java httpclient请求出错的问题
+---
 ## 错误 
 httpClient.executeMethod(method)出错如下：
 ```java
