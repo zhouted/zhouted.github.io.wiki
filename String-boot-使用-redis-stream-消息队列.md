@@ -96,3 +96,41 @@ public class AStreamListener implements StreamListener<String, ObjectRecord<Stri
     }
 }
 ```
+## 进阶
+###如果需要多个队列，用多个streamKey做多个StreamListener即可。
+
+###如果需要消费者组（一个队列多个消费者分组消费），用这个方法创建消费者组：
+```java
+private void createConsumerGroupIfNotExists(RedisConnectionFactory redisConnectionFactory,
+                                            String streamKey, String groupName){
+    try {
+        try {
+            redisConnectionFactory.getConnection().streamCommands()
+                    .xGroupCreate(streamKey.getBytes(), groupName, ReadOffset.from("0-0"), true);
+        } catch (RedisSystemException exception) {
+            log.warn(exception.getCause().getMessage());
+        }
+    } catch (RedisSystemException ex){
+        log.error(ex.getMessage());
+    }
+}
+```
+注册Listener和onMessage的变化如下：
+```java
+    @PostConstruct
+    public void init(){
+        createConsumerGroupIfNotExists(connectionFactory, streamKey, groupName);
+        StreamOffset<String> streamOffset = StreamOffset.create(streamKey, ReadOffset.lastConsumed());
+        String consumerName = InetAddress.getLocalHost().getHostName();
+        Subscription receive = streamMessageListenerContainer.receive(Consumer.from(groupName, consumerName), streamOffset, this);
+        log.info("register listener: {} {}", streamKey, receive);
+    }
+
+    @Override
+    public void onMessage(ObjectRecord<String, SampleObj> message) {
+        ......
+        this.redisTemplate.opsForStream().acknowledge(streamKey, groupName, messageId.getValue());//delete(message);
+        ......
+    }
+
+```
