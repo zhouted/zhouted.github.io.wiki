@@ -123,7 +123,7 @@ private void createConsumerGroupIfNotExists(RedisConnectionFactory redisConnecti
         StreamOffset<String> streamOffset = StreamOffset.create(streamKey, ReadOffset.lastConsumed());
         String consumerName = InetAddress.getLocalHost().getHostName();
         Subscription receive = streamMessageListenerContainer.receive(Consumer.from(groupName, consumerName), streamOffset, this);
-        log.info("register listener: {} {}", streamKey, receive);
+        log.info("register listener: {} {} {}", streamKey, groupName, receive);
     }
 
     @Override
