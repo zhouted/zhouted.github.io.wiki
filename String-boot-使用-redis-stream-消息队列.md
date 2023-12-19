@@ -97,9 +97,9 @@ public class AStreamListener implements StreamListener<String, ObjectRecord<Stri
 }
 ```
 ## 进阶
-###如果需要多个队列，用多个streamKey做多个StreamListener即可。
+### 如果需要多个队列，用多个streamKey做多个StreamListener即可。
 
-###如果需要消费者组（一个队列多个消费者分组消费），用这个方法创建消费者组：
+### 如果需要消费者组（一个队列多个消费者分组消费），用这个方法创建消费者组：
 ```java
 private void createConsumerGroupIfNotExists(RedisConnectionFactory redisConnectionFactory,
                                             String streamKey, String groupName){
