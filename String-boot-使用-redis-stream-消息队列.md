@@ -27,7 +27,7 @@ public class SampleObj {
 ```java
 @Service
 @Slf4j
-public class IndexService {
+public class SampleService {
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 
@@ -42,11 +42,11 @@ public class IndexService {
     }
 }
 ```
-## 配置class RedisConfig
+## 配置class SampleRedisConfig
 ```java
 @Configuration
 @Slf4j
-public class RedisConfig {
+public class SampleRedisConfig {
     @Bean(initMethod = "start", destroyMethod = "stop")
     public StreamMessageListenerContainer<String, ObjectRecord<String, SampleObj>> streamMessageListenerContainer(
             RedisConnectionFactory connectionFactory
