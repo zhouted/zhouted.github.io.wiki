@@ -134,3 +134,5 @@ private void createConsumerGroupIfNotExists(RedisConnectionFactory redisConnecti
     }
 
 ```
+## 参考
+* https://howtodoinjava.com/spring-data/redis-streams-processing/
