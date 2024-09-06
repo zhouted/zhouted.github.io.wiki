@@ -17,7 +17,7 @@ unable to find valid certification path to requested target
 ## 解决方法 
 从浏览器导出"Digicert Global Root G2.crt"，然后导入到用到的java jre中：
 ```
-keytool -importcert -file '/pathto/DigiCert Global Root G2.crt' -keystore '/pathto/jre/lib/security/cacerts' -storepass changeit
+keytool -importcert -file '/pathto/DigiCert Global Root G2.crt' -alias mykey1 -keystore '/pathto/jre/lib/security/cacerts' -storepass changeit
 ```
 然后重启java应用即可。
 
