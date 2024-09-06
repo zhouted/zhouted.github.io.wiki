@@ -21,6 +21,9 @@ keytool -importcert -file '/pathto/DigiCert Global Root G2.crt' -keystore '/path
 ```
 然后重启java应用即可。
 
+## freessl.cn 申请的免费证书也有类似的问题
+只是根证书改为：TrustAsia ECC DV TLS CA G3
+
 ## 参考
 * https://help.aliyun.com/zh/ssl-certificate/product-overview/update-of-digicert-root-certificates
 * https://blog.51cto.com/u_14230175/5910514
